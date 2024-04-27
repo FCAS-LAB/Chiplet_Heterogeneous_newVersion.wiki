@@ -1,6 +1,4 @@
-Welcome to the Chiplet_Heterogeneous_newVersion wiki!
-
-You can find a overview of the Chiplet Simulator in this page.
+Welcome to the Chiplet_Heterogeneous_newVersion wiki! You can find a overview of the Chiplet Simulator in this page.
 
 Details can be found in below pages:
 
@@ -9,3 +7,9 @@ Details can be found in below pages:
 - [Synchronization Protocols](https://github.com/FCAS-ZJU/Chiplet_Heterogeneous_newVersion/wiki/Synchronization-Protocol)
 - [Imported Simulators](https://github.com/FCAS-ZJU/Chiplet_Heterogeneous_newVersion/wiki/Imported-Simulator)
 - [TODO](https://github.com/FCAS-ZJU/Chiplet_Heterogeneous_newVersion/wiki/TODO)
+
+# Overview
+
+
+
+# Architecture of the Simulator
