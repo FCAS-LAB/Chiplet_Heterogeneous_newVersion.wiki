@@ -68,7 +68,61 @@ make
 
 If operation successes, **interchiplet** can be found under interchiplet/bin, while libinterchiplet_c.a and libinterchiplet_cu.a can be found under interchiplet/lib.
 
-# Execution
-
 # Demo Benchmark
+
+To check whether the Chiplet simulator is installed and configured correctly, you can execute demo benchmark "matmul".
+
+**1. Setup environment.**
+
+```
+source setup_env.sh
+```
+
+If operation successes, `setup_environment succeeded` is printed to terminal.
+
+**2. Compile execution files for benchmark.**
+
+```
+cd benchmark/matmul
+make
+```
+
+If operation successes, **matmul_c** and **matmul_cu** can be found under benchmark/matmul/bin.
+
+
+**3. Execute simulation.**
+
+```
+$SIMULATOR_ROOT/interchiplet/bin/interchiplet ./matmul.yml
+```
+
+Simulation includes 4 processes, which are 1 CPU process and 3 GPGPU processes. 
+
+If the benchmark executes correctly, you will find it experiences two rounds of simulation. Also Following information can be found on your terminal.
+
+```
+[INTERCMD] Load benchmark configuration from ./matmul.yml.
+[COMMBRIDGE] *** Round 1 Phase 1 ***
+...
+[COMMBRIDGE] Benchmark elapses 5772038 cycle.
+[COMMBRIDGE] *** Round 1 Phase 2 ***
+...
+[COMMBRIDGE] Round 1 elapses 0d 0h 0m 20s.
+[COMMBRIDGE] *** Round 2 Phase 1 ***
+...
+[COMMBRIDGE] Benchmark elapses 5772195 cycle.
+[COMMBRIDGE] Difference related to pervious round is 0.00271994%.
+[COMMBRIDGE] Quit simulation because simulation cycle has converged.
+[COMMBRIDGE] *** End of Simulation ***
+[COMMBRIDGE] Benchmark elapses 5772195 cycle.
+[COMMBRIDGE] Simulation elapsed 0d 0h 0m 38s.
+```
+
+The cycle elapsed by benchmark is about 5.77M cycle with minor error on different platforms. The time elapsed by the simulator depends on the performance of host machine, so it varies across different platforms.
+ 
+**4. Clear executable files and output files.**
+
+```
+make clean
+```
 
