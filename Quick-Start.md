@@ -126,3 +126,25 @@ The cycle elapsed by benchmark is about 5.77M cycle with minor error on differen
 make clean
 ```
 
+## Command Line Interface of interchiplet
+
+The user interface of the Chiplet Simulator is **interchiplet** that provided in $SIMULATOR_ROOT/interchiplet/bin. Command line format of interchiplet is as below:
+
+```
+interchiplet <bench>.yml [--cwd <string>] [-t|--timeout <int>] [-e|--error <float>] [-h]
+```
+
+Command line options:
+
+- `<bench>.yml` specifies the configuration file of benchmark. This option is mandatory.
+- `--cwd <string>` specifies the execution directory of the simulation. This option is optional. If not provided, the simulation is executed in current working directory.
+- `-t <int>` or `--timeout <int>` specifies the time out threshold of simulation, in term of simulation round. No matter whether the cycle elapsed by the benchmark has converged, the simulation will quit after a certain account of simulation rounds specified by this option. This option is optional. Default value of 5 is used if not provided.
+- `e <float>` or `--error <float>` specifies the convergence condition of the cycle elapsed by benchmark. If the error of cycle elapsed by benchmark between simulation rounds lower than the specified value, the simulation will stop. This option is optional. Default value of 0.05 is used if not provided.
+
+For example,
+
+```
+$SIMULATOR_ROOT/interchiplet/bin/interchiplet $SIMULATOR_ROOT/benchmark/matmul/matmul.yml
+```
+Above command starts the simulation of **matmul** in the current directory. The simulation will last at most 5 rounds and quit if the error of cycle elapsed by benchmark is lower than 0.5%.
+
