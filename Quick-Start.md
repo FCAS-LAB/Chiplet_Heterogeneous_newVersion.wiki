@@ -1,5 +1,9 @@
 Welcome to the Chiplet_Heterogeneous_newVersion wiki!
 
+What can you find in this page:
+1. How to install the Chiplet simulator.
+2. How to execute benchmarks provided in the Chiplet simulator.
+
 # Installation
 
 **1. Clone the repository from GitHub and enter the downloaded repository.**
