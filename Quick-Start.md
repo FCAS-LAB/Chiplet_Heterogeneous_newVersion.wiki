@@ -68,7 +68,7 @@ make
 
 If operation successes, **interchiplet** can be found under interchiplet/bin, while libinterchiplet_c.a and libinterchiplet_cu.a can be found under interchiplet/lib.
 
-# Demo Benchmark
+# Execute Benchmark
 
 To check whether the Chiplet simulator is installed and configured correctly, you can execute demo benchmark "matmul".
 
@@ -126,7 +126,7 @@ The cycle elapsed by benchmark is about 5.77M cycle with minor error on differen
 make clean
 ```
 
-## Command Line Interface of interchiplet
+# Command Line Interface of interchiplet
 
 The user interface of the Chiplet Simulator is **interchiplet** that provided in $SIMULATOR_ROOT/interchiplet/bin. Command line format of interchiplet is as below:
 
