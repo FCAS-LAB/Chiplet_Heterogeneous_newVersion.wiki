@@ -32,16 +32,19 @@ Chiplet simulator aims to model a system consisting of heterogenous IPs and chip
  
 The target architecture is divided the entire system into Processing Components (PComp) and Shared Components (SComp). In general, PComps are master devices that can generate requests to Shared components. Optionally but usually, PComps can execute some kind of ISA and is consists of one kind of memory system. CPU (clusters), GPUs and NPUs are typical PComps. SComps are shared by PComps and respond to the requests from PComps, including NoC, DRAM controllers and some kinds of accelerators.
 
-An example target architecture is as below:
+An example target architecture combined by chiplets is as below:
 
+![](https://github.com/FCAS-ZJU/Chiplet_Heterogeneous_newVersion/blob/wiki_branch/architect_example_1.drawio.svg)
 
+Another example target architecture combined by IPs is as below:
 
-In the view of execution time, PComp controls the tasks and flows in the system, which perform major role to control the simulation time. SComp impacts the perform by the duration time when they response to the request from PComp. Hence, the simulation result will be reasonable when the time cost of SComp can be relflected by PComp.
+![](https://github.com/FCAS-ZJU/Chiplet_Heterogeneous_newVersion/blob/wiki_branch/architect_example_2.drawio.svg)
+
+In the aspect of execution time, PComps control tasks and flows in the system, which perform major role to control the simulation time. SComps impact the performance by the duration time when they response to the requests from PComps. Take DRAM controller as example, CPU/GPUs send read/write requests to DRAM controller. If the speed of DRAM to access external memory is slower, CPU/GPUs need longer duration to wait the response from DRAM controller, and usually it means longer time to execute one benchmark. Hence, the simulation result will be reasonable if the time cost of SComps can be reflected by PComps reasonable.
  
-Simulator Architecture
+# Simulator Architecture
  
- 
-Simulation cycle iteration
+## Simulation cycle iteration
  
 The SComp simulators need to get trace as input from PComp simulators and PComp simulators need to get delay information from SComp simulators. The accurate of simulation is controlled by the quality of both simulus trace and delay info. Hence, Chiplet simulator defines an iteration flow so that the impact between PComp and SComp can converge to a realistic value.
  
