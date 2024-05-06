@@ -1,5 +1,59 @@
+You can learn the following topics from this page:
+ 
+* How to create or modify the source code of a benchmark to execute on Chiplet Simulator
+* How to create the configuration file (YAML format) of a novel benchmark
 
-# YAML配置文件格式
+# Create souce codes of benchmark
+ 
+Considering the complexity of the software stack of heterogeneous systems, it should not expect that there is a available and standard software stack for every experimental platform on this simulator. Hence, the task partition and task management should be done manually. Each simulator should have one individual executable file. For example, different executable files should be provided to SniperSim and GPGPUSim. Moreover, simulators can share the same executable file if they perform same task on different datasets, as Same-Task-Multiple-Data.
+
+Take the matmul benchmark as example. In matmul benchmark, CPU takes the responsibility to generate source matrixes and communicate data with GPGPUSim, while the matrix multiplex operation is performed by three GPGPUSim. Each GPGPUSim handles a part of data. The benchmark provides separate executable files for SniperSim and GPGPUSim.
+
+Several APIs should be added into benchmarks to perform communication and synchronization between process. In one complete software stack (like CUDA), similar APIs are injected into software stack.
+ 
+# API lists
+
+## C APIs
+
+```
+syscall_return_t sendGpuMessage(int64_t __dst_x, int64_t __dst_y, int64_t __src_x, int64_t __src_y, int64_t* __addr, int64_t __size);
+syscall_return_t readGpuMessage(int64_t __dst_x, int64_t __dst_y, int64_t __src_x, int64_t __src_y, int64_t* __addr, int64_t __size);
+```
+
+`__dst_x` and `__dst_y` specify the destination address (CPU address). `__src_x` and `__src_y` specify the source address (GPU address). `__addr` specifies the pointer to the data array. `__size` specifies the number of data in the data array. The total amount of transferred bytes equals to `__size * sizeof(int64_t)`.
+
+Functions return the result of the operation. 0 means the transmission operation success while 1 means the transmission operation fail.
+
+The declaration of these APIs is provided in `$SIMULATOR_ROOT/interchiplet/includes/apis_c.h`. The implementation of these APIs is compiled into a static library `$SIMULATOR_ROOT/interchiplet/lib/libinterchiplet_c.a` which should be linked to benchmark.
+
+TODO: APIs fixes the format of transferred data must be int64. It should be changed to void* to support all kind of data.
+
+TODO: More flexibility way to specify the source and the destination address.
+
+## CUDA APIs
+
+```
+__global__ void passMessage(int __dst_x, int __dst_y, int __src_x, int __srx_y, int64_t* __addr, int __size, int* __res);
+__global__ void readMessage(int __dst_x, int __dst_y, int __src_x, int __srx_y, int64_t* __addr, int __size, int* __res);
+```
+
+`__dst_x` and `__dst_y` specify the destination address (CPU address). `__src_x` and `__src_y` specify the source address (GPU address). `__addr` specifies the pointer to the data array. `__size` specifies the number of data in the data array. The total amount of transferred bytes equals to `__size * sizeof(int64_t)`.
+
+The operation result is returned by `__res`. 0 means the transmission operation success while 1 means the transmission operation fail.
+
+The declaration of these APIs is provided in `$SIMULATOR_ROOT/interchiplet/includes/apis_cu.h`. The implementation of these APIs is compiled into a static library `$SIMULATOR_ROOT/interchiplet/lib/libinterchiplet_cu.a` which should be linked to benchmark.
+
+TODO: APIs fixes the format of transferred data must be int64. It should be changed to void* to support all kind of data.
+
+TODO: More flexibility way to specify the source and the destination address.
+
+TODO: support of the following APIs: lock/unlock/barrier.
+
+# YAML Configuration File Format.
+
+The execution process is controlled by a YAML configuration file. One benchmark must have at least one YAML configuration file. More configuration files can be created to describe different configuration of one benchmark.
+
+The example structure of YAML file is as below:
 
 ```
 # Phase 1 configuration.
@@ -27,21 +81,24 @@ phase2:
     is_to_stdout: false
 
 ```
+ 
+In above configuration files, the first level tags are
+ 
+* `phase1` provides the configuration to processes in phase1.
+* `phase2` provides the configuration to processes in phase2.
+ 
+Both `phase1` and `phase2` accept a list of process configuration structures. Each structure corresponds to one parallel simulator process.
 
-YAML配置文件的第一层支持的关键字是：
+Configuration structures provide following tags:
 
-- `phase1`：配置第一阶段的仿真器进程。
-- `phase2`：配置第二阶段的仿真器进程。
+- `cmd` presents the command of the simulator. A string is accepted. Environment variable `$BENCHMARK_ROOT` and `$SIMULATOR_ROOT` is supported to describe the path of the simulator.
+- `args` presents the arguments of the simulator. A list of string is accepted. Environment variable `$BENCHMARK_ROOT` and `$SIMULATOR_ROOT` is also supported to specify the path of related files. `cmd` and `args` combine the SHELL command to execute one simulator.
+- `log` presents the name of logger. A string is accepted. Neither absolute path nor related path is supported. The log file is stored in the sub-directory of each simulation process.
+- `is_to_stdout` presents whether the standard output and standard error output of this simulator process are redirect to the standard output of interchiplet.
+- `pre_copy` provides a list of files that should be copied to the sub-directory of this simulation process before calling the simulator. A string is accepted. If there are multiple files to copy, files are separated by space.
 
-这两个关键字下面都是数组，每项对应于一个并发的仿真器进程。`phase1`和`phase2`都可以支持多个仿真进程。
+TODO: Change pre_copy to pre_cmd.
 
-仿真器进程的配置支持如下关键字：
-
-- `cmd`：表示仿真器的命令。字符串表示。支持环境变量`$BENCHMARK_ROOT`和`$SIMULATOR_ROOT`。
-- `args`：表示仿真器的参数。字符串数组表示。支持环境变量`$BENCHMARK_ROOT`和`$SIMULATOR_ROOT`。
-- `log`：表示日志的名称。不能使用相对路径或绝对路径。
-- `is_to_stdout`：表示是否将仿真器的标准输出/错误输出重定向到interchiplet的标准输出。
-- `pre_copy`：有些仿真器需要一些额外的文件才能启动仿真。这个关键字是字符串。如果需要复制多个文件，则用空格隔开，用引号包围。
 
 在YAML里面使用相对路径时，以当前路径作为基础。推荐使用环境变量构成绝对路径。
 
