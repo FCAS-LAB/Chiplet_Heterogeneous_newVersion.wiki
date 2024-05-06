@@ -99,8 +99,7 @@ Configuration structures provide following tags:
 
 TODO: Change pre_copy to pre_cmd.
 
+Following commands are supported when write one benchmark configuration file.
 
-在YAML里面使用相对路径时，以当前路径作为基础。推荐使用环境变量构成绝对路径。
-
-- `$BENCHMARK_ROOT`表示测试程序的路径，根据YAML文件的位置决定。
-- `$SIMULATOR_ROOT`表示仿真器的路径，通过setup_env.sh决定。
+- `$BENCHMARK_ROOT` presents the root path of the benchmark, specified by the location of YAML configuration file.
+- `$SIMULATOR_ROOT` presents the root path of Chiplet Simulator, setup by setup_env.sh.
