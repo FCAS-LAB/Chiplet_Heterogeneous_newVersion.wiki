@@ -9,7 +9,7 @@ You can find the following topics in this page:
 Protocol commands and their syntax are listed as below:
 
 | Command | Arguments | Direction | Timing/Function | Usage |
-| ---- | ---- | ---- | ---- |
+| ---- | ---- | ---- | ---- | ---- |
 | `CYCLE` | `<cycle>` | From simulator processes to interchiplet | Timing | Report execution time of simulator processes. |
 | `PIPE` | `<cycle> <src_x> <src_y> <dst_x> <dst_y>` | Simulator processes -> interchiplet | Functional | Request Named Pipe from the specified source to the specified destination. |
 | `READ` | `<cycle> <src_x> <src_y> <dst_x> <dst_y> <nbytes>` | Simulator processes -> interchiplet | Timing | Read transaction request from the specified source to the specified destination. |
