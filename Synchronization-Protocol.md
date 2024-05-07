@@ -49,11 +49,11 @@ sequenceDiagram
 participant Simulator Process 0
 participant interchiplet
 participant Simulator Process 1
-Simulator Process 0->>interchiplet: PIPE 0 0 0 0 1 
+Simulator Process 0->>+interchiplet: PIPE 0 0 0 0 1 
 interchiplet->>interchiplet: Create PIPE file fifo0_0_0_1   
-interchiplet->>Simulator Process 0: SYNC 0
-Simulator Process 1->>interchiplet: PIPE 0 0 0 0 1 
-interchiplet->>Simulator Process 1: SYNC 0
+interchiplet->>-Simulator Process 0: SYNC 0
+Simulator Process 1->>+interchiplet: PIPE 0 0 0 0 1 
+interchiplet->>-Simulator Process 1: SYNC 0
 ```
 
 Simulator Process 0 (node id 0,0) want to send data to Simulator Process 1 (node id 0,1). interchiplet receives the PIPE command from simulator process 0, and create the PIPE file. Then, interchiplet send SYNC command to simulator process 0. interchiplet directly issues the SYNC command to simulator process 1 after receiving the PIPE command from simulator process, because the required PIPE file has already existed.
@@ -64,8 +64,23 @@ It is not required but suggested that both source and the destination simulator 
  
 Both READ and WRITE commands require a certain amount of data from the specified source to the specified destination. The WRITE command is used at the source while the READ command is used at the destination. `src_x` and `src_y` field specify the source of transaction while `dst_x` and `dst_y` field specify the destination of transaction. Hence, `src_x`, `src_y`, `dst_x` and `dst_y` are same in the paired READ and WRITE command.
  
-As described in [Overview](Home), the sequence to perform the communication between processes has been abstracted as the transaction. Hence, the essential read/write operations to lock flags are abstracted into READ/WRITE commands. The `cycle` field in the WRITE command presents the time when the source component starts to wait the destination memory location ready for overwrite. The `cycle` field in the READ command presents the time when the destination component starts to wait for data is ready for read.
- 
+As described in Overview, the sequence to perform the communication between processes has been abstracted as the transaction. Hence, the essential read/write operations to lock flags are abstracted into READ/WRITE commands. The `cycle` field in the WRITE command presents the time when the source component starts to wait the destination memory location ready for overwrite. The `cycle` field in the READ command presents the time when the destination component starts to wait for data is ready for read.
+
+
+```mermaid
+sequenceDiagram    
+participant Simulator Process 0
+participant interchiplet
+participant Simulator Process 1
+Simulator Process 0->>interchiplet: WRITE 5739284 1 0 0 0 1251
+Simulator Process 1->>+interchiplet: READ 5736751 1 0 0 0 1251 
+par Sync0
+    interchiplet->>Simulator Process 0: SYNC 5739302 
+and Sync1
+    interchiplet->>-Simulator Process 1: SYNC 5739302 
+end
+```
+
 READ and WRITE commands need response. The SYNC command after one WRITE command means the source has finished sending data. The SYNC command after one READ command means the destination has finished reading data. The task or flow in the source and destination can continue after receiving SYNC command. The execution cycle of source and destination should be adjusted to the value specified in the `cycle` field of SYNC commands.
  
 Currently, SYNC commands for READ and WRITE commands return the same value in the `cycle` field. The value equals to the maximum value of `cycle` among paired READ and WRITE command plus the network delay.
