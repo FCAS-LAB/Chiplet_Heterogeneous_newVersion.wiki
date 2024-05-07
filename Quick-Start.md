@@ -1,6 +1,5 @@
-Welcome to the Chiplet_Heterogeneous_newVersion wiki!
+You can learn the following topics from this page:
 
-What can you find in this page:
 1. How to install the Chiplet simulator.
 2. How to execute benchmarks provided in the Chiplet simulator.
 
