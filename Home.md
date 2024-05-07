@@ -51,6 +51,7 @@ As shown above, the target systems combine different kind of components, which m
 The SComp simulators need to get traces as input from PComp simulators and PComp simulators need to get delay information from SComp simulators. The accurate of simulation is controlled by the quality of both stimulus trace and delay infomation. Hence, Chiplet simulator defines an iteration flow so that the impact between PComp and SComp can converge to a realistic value.
 
 The iteration flow is shown in below figure:
+
 ![](https://github.com/FCAS-ZJU/Chiplet_Heterogeneous_newVersion/blob/wiki_branch/iteration_flow.drawio.svg)
 
 Each iteration is divided into two phases. Phase 1 simulates PComps and Phase 2 simulates SComps.
@@ -68,15 +69,24 @@ In case of non-convergence, the simulation flow can stop after a specified numbe
 ## Multiple-process Multi-thread Structure
  
 Chiplet simulator is a multi-process multi-thread software. The software architecture is as below:
-    
-As the major process, interchip controls the flow of entire simulation. It will create as many threads as the simulator processes. Each thread corresponds to one simulator process and handles the inter-processcommunication and synchronization.
+
+![](https://github.com/FCAS-ZJU/Chiplet_Heterogeneous_newVersion/blob/wiki_branch/interchiplet_architect.drawio.svg)
+
+As the major process, interchiplet controls the flow of entire simulation. It will create as many threads as the simulator processes. These threads are referenced as **sub-thread**. Each thread corresponds to one simulator process and handles the inter-processcommunication and synchronization.
  
-To avoid file confliction between simulator processes, one individual folder is provided for each process in each iteration, named as `proc_r{iteration}_p{phase}_t{thread}`. For example, `proc_r2_p1_t4` is the working directory of 4-th thread of Phase 1 of the second iteration. These folders are referenced as sub-directories.
+To avoid file confliction between simulator processes, one individual folder is provided for each process in each iteration, named as `proc_r{iteration}_p{phase}_t{thread}`. For example, `proc_r2_p1_t4` is the working directory of 4-th thread of Phase 1 of the second iteration. These folders are referenced as **sub-directories**.
+
+The data flow of Chiplet simulator is as below:
+
+![](https://github.com/FCAS-ZJU/Chiplet_Heterogeneous_newVersion/blob/wiki_branch/interchiplet_dataflow.drawio.svg)
+
+In above figure, dot lines present the data flow within one program through variables. Thick lines present the data flow through file descriptor, including PIPE, named PIPE and standard file interface. Fine lines present the control flow to create named PIPE.
+
+Each sub-thread of interchiplet connects the standard input and output of one simulation process though PIPE. The content from standard ouput and standard error output will be redirected to a log file.
+
+The data interchange between simulation processes goes through one-direction named PIPE. Named PIPEs are created as essential. Chiplet simulator provides a synchronization protocol and a set of APIs to handle the communication between processes. A minor modification is necessary to apply such protocol. Details can be see.
  
-Each thread of interchip connects the standard input and output of one simulation process though Pipe. The content from standard ouput and standard error ouput will be redirected to a log file.
+Sub-threads in interchiplet takes the responsibility to handle such protocol. One sub-thread gets one protocol command from the corresponding simulation process through standard output and issues another protocol command as response through standard input.
  
-Chiplet simulator provides a synchronization protocol and a set of APIs to handle the communication between inter-process. A minor modification is necessary to apply such protocol. Details can be see.
- 
-Threads in interchiplet takes the responsibility to handle such protocol. They get one protocol command from a simulation process through standard output, and issue another protocol command as response through standard input.
- 
-Interchiplet maintains one mutex and one shared data structure between these threads. Threads are parallel when they only handle outputs from simulation processes so that the redirection effort is totally hided. When they receive protocol command, one thread must lock the mutex before further handling so that all protocol command are handled atomitically.
+Interchiplet maintains one mutex and one shared data structure between these sub-threads. Sub-threads are parallel when they handle outputs from simulation processes so that the effect of redirection can be totally hided. When they receive any protocol command, one thread must lock the mutex before further handling so that all protocol commands are handled atomically.
+
