@@ -8,13 +8,13 @@ You can find the following topics in this page:
 
 Protocol commands and their syntax are listed as below:
 
-| Command | Arguments | Direction | Usage |
+| Command | Arguments | Direction | Timing/Function | Usage |
 | ---- | ---- | ---- | ---- |
-| `CYCLE` | `<cycle>` | From simulator processes to interchiplet | Report execution time of simulator processes. |
-| `PIPE` | `<cycle> <src_x> <src_y> <dst_x> <dst_y>` | Simulator processes -> interchiplet | Request Named Pipe from the specified source to the specified destination. |
-| `READ` | `<cycle> <src_x> <src_y> <dst_x> <dst_y> <nbytes>` | Simulator processes -> interchiplet | Read transaction request from the specified source to the specified destination. |
-| `WRITE` | `<cycle> <src_x> <src_y> <dst_x> <dst_y> <nbytes>` | Simulator processes -> interchiplet | Write transaction request from the specified source to the specified destination. |
-| `SYNC` | `<cycle>` | interchiplet -> Simulator processes | The response to one request from the simulator process. |
+| `CYCLE` | `<cycle>` | From simulator processes to interchiplet | Timing | Report execution time of simulator processes. |
+| `PIPE` | `<cycle> <src_x> <src_y> <dst_x> <dst_y>` | Simulator processes -> interchiplet | Functional | Request Named Pipe from the specified source to the specified destination. |
+| `READ` | `<cycle> <src_x> <src_y> <dst_x> <dst_y> <nbytes>` | Simulator processes -> interchiplet | Timing | Read transaction request from the specified source to the specified destination. |
+| `WRITE` | `<cycle> <src_x> <src_y> <dst_x> <dst_y> <nbytes>` | Simulator processes -> interchiplet | Timing | Write transaction request from the specified source to the specified destination. |
+| `SYNC` | `<cycle>` | interchiplet -> Simulator processes | Both | The response to one request from the simulator process. |
 
 TODO: Unsupported commands: BARRIER, LOCK, UNLOCK, RESULT.
  
@@ -58,7 +58,7 @@ interchiplet->>-Simulator Process 1: SYNC 0
 
 Simulator Process 0 (node id 0,0) want to send data to Simulator Process 1 (node id 0,1). interchiplet receives the PIPE command from simulator process 0, and create the PIPE file. Then, interchiplet send SYNC command to simulator process 0. interchiplet directly issues the SYNC command to simulator process 1 after receiving the PIPE command from simulator process, because the required PIPE file has already existed.
 
-It is not required but suggested that both source and the destination simulator processes send one PIPE command to interchiplet before open, read and write the specified PIPE file.
+Separate PIPE command is used in the functional model to make sure the Pipe file is avail. It is not required but suggested that both source and the destination simulator processes send one PIPE command to interchiplet before open, read and write the specified PIPE file.
 
 # READ and WRITE commands
  
@@ -90,6 +90,8 @@ The network delay is provided by the Phase 2 of the previous iteration. interchi
 There is no implicit guarantee that the number and the order of transactions does not change crossing the iteration. Because the simulation flow is based on iteration, the difference crossing iteration should reduce as simulation continues.
  
 If the network delay from SComps is missing, the network delay only considers the propagation delay, which equals to the data amount divides network bandwidth. In the first iteration, the network delay is determined in the same way.
+
+READ/WRITE is used in timing model. Some trace-based simulators, like SniperSim, provide separated timing and function models. Hence, PIPE command should not merge with READ/WRITE commands.
  
 Todo: SYNC for READ and WRITE should provide different time.
  
