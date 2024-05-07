@@ -1,36 +1,36 @@
 You can learn the following topics from this page:
 
-1. How to imported a new simulator?
-2. Function and APIs provided for imported simulators.
-2. What has been modified in SniperSim and GPGPUSim?
+- How to import a new simulator?
+- Function and APIs provided for imported simulators.
+- What has been modified in SniperSim and GPGPUSim?
 
 # The tasks to import a new simulator
  
-1. Provide implementation of APIs in benchmark. See [Benchmark](https://github.com/FCAS-ZJU/Chiplet_Heterogeneous_newVersion/wiki/Benchmarks) for the API list.
-2. Issue CYCLE command to report the end cycle if the execution cycle of this simulator takes in count to determine the total execution cycle. In general, simulators of PComps should provide CYCLE command and simulators of SComps can skip this task.
-3. Issue PIPE command before open Pipe and read/write data in the functional model.
+1. Provide an implementation of APIs in benchmarks. See [Benchmark](https://github.com/FCAS-ZJU/Chiplet_Heterogeneous_newVersion/wiki/Benchmarks) for the API list.
+2. Issue CYCLE command to report the end cycle if the execution cycle of this simulator takes in the count to determine the total execution cycle. In general, CPU simulators should issue CYCLE commands.
+3. Issue the PIPE command before opening Pipes and reading/writing data in the functional model.
 4. Issue READ/WRITE command in the timing model and adjust the execution cycle when receiving SYNC command.
  
 # SniperSim
  
-[SniperSim](http://snipersim.org//w/The_Sniper_Multi-Core_Simulator) is a trace-based CPU simulator which can achieve high speed and reasonable accuracy.
+[SniperSim](http://snipersim.org//w/The_Sniper_Multi-Core_Simulator) is a trace-based CPU simulator that can achieve high speed and reasonable accuracy.
 
 ## APIs
 
-Read and write API is implemented by System Calls. Following system call numbers are assigned to these two APIs.
+Read and write API is implemented by System Calls. The following system call numbers are assigned to these two APIs.
 
 ```
 SYSCALL_SEND_TO_GPU = 508,          // Send data to GPU
 SYSCALL_READ_FROM_GPU = 509,        // Read data from CPU
 ```
 
-System calls have following arguments: source address, destination address, pointer to data array and amount of data in bytes.
+System calls have the following arguments: source address, destination address, pointer to data array, and amount of data in bytes.
 
 ## Handle Read/Write System Calls
 
-SniperSim provides separated functional and timing models. Hence, APIs are handled in functional and timing models separately.
+SniperSim provides separate functional and timing models. Hence, APIs are handled separately in functional and timing models.
 
-In the functional model, system calls are handled in file $SIMULATOR_ROOT/snipersim/sift/recorder/syscall_modeling.cc. The flow chart is as below:
+In the functional model, system calls are handled in file $SIMULATOR_ROOT/snipersim/sift/recorder/syscall_modeling.cc. The flow chart is as follows:
 
 ```mermaid
 flowchart TD
@@ -56,7 +56,7 @@ A2-->B2-->C2-->D2
 B2-->B2
 ```
 
-In the timing model, system calls are handled in file $SIMULATOR_ROOT/snipersim/common/core/syscall_model.cc. The flow chart is as below:
+In the timing model, system calls are handled in file $SIMULATOR_ROOT/snipersim/common/core/syscall_model.cc. The flow chart is as follows:
 
 ```mermaid
 flowchart TD
@@ -82,7 +82,7 @@ A2-->B2-->C2-->D2
 C2-->C2
 ```
 
-SniperSim is not a cycle driven simulator. Hence, the execution cycle cannot be changed by modifying the value of some variables. Instead, one Sleep instruction is injected into the timing model and the duration of the Sleep instruction equals to the gap from the cycle issue one READ/WRITE command to the cycle receiving the corresponding SYNC command.
+SniperSim is not a cycle-driven simulator. Hence, the execution cycle cannot be changed by modifying the value of some variables. Instead, one Sleep instruction is injected into the timing model, and the duration of the Sleep instruction equals the gap from the cycle issue one READ/WRITE command to the cycle receiving the corresponding SYNC command.
 
 ```
 // Update simulator time.
@@ -100,21 +100,21 @@ core->getPerformanceModel()->queuePseudoInstruction(new SyncInstruction(sleep_en
 
 ## Issue CYCLE command
 
-Because CPU always control the flow of benchmark, the execution cycle of CPU plays an important role in the execution cycle of entire simulation. CYCLE command is issued in file $SIMULATOR_ROOT/snipersim/common/core/core.cc. 
+Because the CPU always controls the flow of benchmarks, the CPU's execution cycle plays a vital role in the execution cycle of the entire simulation. CYCLE command is issued in file $SIMULATOR_ROOT/snipersim/common/core/core.cc.
 
 # GPGPUSim
  
-[GPGPUSim](http://www.gpgpu-sim.org) is a cycle-accurate model to simulate the arithtecture of Nvidia GPGPU.
+[GPGPUSim](http://www.gpgpu-sim.org) is a cycle-accurate model that simulates the architecture of Nvidia GPGPU.
 
 ## APIs
 
-Unfortunately, there is no instruction like CPU Sytem calls in CUDA environment. The APIs are emulated tricky in GPGPUSim. Instruction ADDC with immediate operands is applied to create a pseudo-syscall in GPGPUSim.
+Unfortunately, there are no instructions like CPU System calls in the CUDA environment. The APIs are emulated tricky in GPGPUSim. Instruction ADDC with immediate operands is applied to create a pseudo-syscall in GPGPUSim.
 
 ```
 addc.u32 %0, %1, %2;
 ```
 
-If the second source operand is 0, the instruction injects the unsigned 32-bit integer provided in the first source operand to the list of system call arguments. If the second source operand is 1, instruction perform a functionality specified by the first source operand. The source code to generate read system call is as below:
+If the second source operand is 0, the instruction injects the unsigned 32-bit integer provided in the first source operand to the list of system call arguments. If the second source operand is 1, the instruction performs a functionality specified by the first source operand. The source code to generate the read system call is as follows:
 
 ```
 asm("addc.u32 %0, %1, %2;" : "=r"(t_res) : "r"(__dst_x) , "r"(InterChiplet::CUDA_SYSCALL_ARG));
@@ -135,11 +135,11 @@ asm("addc.u32 %0, %1, %2;" : "=r"(t_res) : "r"(InterChiplet::SYSCALL_SEND_TO_GPU
 *__res += t_res;
 ```
 
-The return value `__res` stops the compiler to remove instructions with unused destination operands.
+The return value `__res` stops the compiler from removing instructions with unused destination operands.
 
 ## Handle Read/Write System Calls
 
-System calls are handled in file $SIMULATOR_ROOT/gpgpu-sim/src/cuda-sim/instructions.cc. The flow chart is as below:
+System calls are handled in file $SIMULATOR_ROOT/gpgpu-sim/src/cuda-sim/instructions.cc. The flow chart is as follows:
 
 ```mermaid
 flowchart TD
@@ -177,7 +177,7 @@ C2-->C2
 H1-->H1
 ```
 
-Because the data pointer provides by CUDA is within CUDA address space, rather than host address space. Hence, the data cannot be read or written from the memory location provided by APIs directly. Instead, We have to read/write the value from/to CUDA through interface provided by GPGPUsim.
+Because the data pointer provided by CUDA is within the CUDA address space rather than the host address space. Hence, the data cannot be read or written directly from the memory location provided by CUDA APIs. Instead, We have to read/write the value from/to CUDA through the interface provided by GPGPUsim.
 
 ```
 memory_space_t space;
@@ -188,7 +188,7 @@ decode_space(space, thread, dst, mem, addr);
 mem->write(addr, nbytes, interdata, thread, pI);
 ```
 
-GPGPUSim is a cycle-driven simulator, whose cycle loop can be found in file $SIMULATOR_ROOT/gpgpu-sim/src/gpgpu-sim/gpu-sim.h and $SIMULATOR_ROOT/gpgpu-sim/src/gpgpu-sim/gpu-sim.cc. Variable `gpgpu_sim::gpu_sim_cycle` maintains the current execution cycle. `gpgpu_sim::gpu_sim_cycle` cannot be modified directly when system calls are handled. Instead, the target execution cycle should be recorded somewhere and set to `gpgpu_sim::gpu_sim_cycle` after simulator has handle all events in current cycle. To address this, some variables and functions are added to `gpgpu_sim` as below:
+GPGPUSim is a cycle-driven simulator whose cycle loop can be found in file $SIMULATOR_ROOT/gpgpu-sim/src/gpgpu-sim/gpu-sim.h and $SIMULATOR_ROOT/gpgpu-sim/src/gpgpu-sim/gpu-sim.cc. Variable `gpgpu_sim::gpu_sim_cycle` maintains the current execution cycle. `gpgpu_sim::gpu_sim_cycle` cannot be modified directly when system calls are handled. Instead, the target execution cycle should be recorded somewhere and set to `gpgpu_sim::gpu_sim_cycle` after the simulator has handled all events in the current cycle. Some variables and functions are added to `gpgpu_si`m as below:
 
 gpu-sim.h
 ```
@@ -230,7 +230,8 @@ void gpgpu_sim::chiplet_direct_set_cycle(long long int end_time)
 }
 ```
 
-By calling `gpgpu_sim::chiplet_direct_set_cycle`, the target execution cycle `end_time` is recorded. The source code to adjust execution cycle in GPGPUSim is shown below:
+By calling `gpgpu_sim::chiplet_direct_set_cycle`, the target execution cycle `end_time` is recorded. The source code to adjust the execution cycle in GPGPUSim is shown below:
+
 
 ```
 thread->get_gpu()->chiplet_direct_set_cycle(timeEnd);
@@ -238,25 +239,25 @@ thread->get_gpu()->chiplet_direct_set_cycle(timeEnd);
 
 ## Issue CYCLE command
 
-The task of GPU is triggered by CPUs in the system. The data required by tasks is prepared by CPU and the generated result is accepted by CPU as well. The execution cycle of CPU and reflect the execution cycle of GPU through the synchronization performed by data transmission. Therefore, GPGPUSim does not issue CYCLE command.
+The task on the GPU is triggered by CPUs in the system. CPUs prepare the data required by tasks and accept the generated result. The execution cycle of CPUs reflects the execution cycle of GPUs through the synchronization performed by data transmission. Therefore, GPGPUSim does not issue CYCLE commands.
 
 # Utility APIs
 
 $SIMULATOR_ROOT/interchiplet/includes/pipe_comm.h provides utility APIs to handle synchronization protocol.
 
-To issue command, following APIs exist in pipe_comm.h:
+The following APIs exist in pipe_comm to issue commands.h:
 
 - `InterChiplet::SyncProtocol::sendCycleCmd` sends CYCLE command.
-- `InterChiplet::SyncProtocol::pipeSync` sends PIPE command and wait for SYNC command. Function return the cycle specified by SYNC command.
-- `InterChiplet::SyncProtocol::writeSync` sends WRITE command and wait for SYNC command. Function return the cycle specified by SYNC command.
-- `InterChiplet::SyncProtocol::readSync` sends READ command and wait for SYNC command. Function return the cycle specified by SYNC command.
+- `InterChiplet::SyncProtocol::pipeSync` sends a PIPE command and waits for aSYNC command. The function returns the cycle specified by the SYNC command.
+- `InterChiplet::SyncProtocol::writeSync` sends a WRITE command and waits for a SYNC command. The function returns the cycle specified by the SYNC command.
+- `InterChiplet::SyncProtocol::readSync` sends a READ command and waits for a SYNC command. The function returns the cycle specified by the SYNC command.
 
-To reduce the overhead to open, close, read and write Pipe, pipe_comm.h abstracts operations into class `InterChiplet::PipeComm`. `PipeComm` holds a list of opened pipes and one data buffer for each opened pipe. So that one pipe is opened only once during one simulator process. Meanwhile, many reads with small size are regulated to less read with the size of data buffer. 
+To reduce the overhead of opening, closing, reading, and writing Pipes, pipe_comm.h abstracts operations into the interface class `InterChiplet::PipeComm`. `PipeComm` holds a list of opened pipes and one data buffer for each opened pipe. So that one pipe is opened only once during one simulator process. Meanwhile, many reads with small sizes are regulated to less read with the data buffer's size.
 
-The usage of `InterChiplet::PipeComm` is as below:
+The usage of `InterChiplet::PipeComm` is as follows:
 
 ```
-InterChiplet::PipeComm global_pipe_comm;    // It is suggested to declare global entity of PipeComm.
+InterChiplet::PipeComm global_pipe_comm;    // It is suggested that the global entity of PipeComm be declared.
 
 char * fileName = InterChiplet::SyncProtocol::pipeName(src_x, src_y, dst_x, dst_y);    // It is suggested to use APIs to get the file name of pipes.
 global_pipe_comm.write_data(fileName, interdata, nbytes);    // Write data to Pipe
@@ -265,10 +266,10 @@ global_pipe_comm.read_data(fileName, interdata, nbytes);     // Read data to Pip
 
 # Generate Patch and Apply Patch
  
-Although imported simulators need a minor change to support synchronization protocol, it is still suggested to imported third-parity simulators as git submodules. The purpose behind such suggest is to keep the repository clean and respect to the open-source spirit. The minor modification should be stored in a dedicate diff file for each simulator.
+Although imported simulators need a minor change to support the synchronization protocol, third-party simulators are still suggested to be imported as git submodules. The purpose behind such suggestions is to keep the repository clean and respect open-source spirit. The minor modifications should be stored in a dedicated diff file for each simulator.
  
-[patch.sh](https://github.com/FCAS-ZJU/Chiplet_Heterogeneous_newVersion/blob/master_v2/patch.sh) is used to create diff patch for all simulators. It will also copy modified files to .cache. It is forbidden to copy files in .cache to the directory of simulators because the copy operation cannot redraw. However, the file in .cache can be used as reference when recover from git confliction.
- 
-[apply_patch.sh](http://github.com/FCAS-ZJU/Chiplet_Heterogeneous_newVersion/blob/master_v2/apply_patch.sh) will apply diff patch to all simulators. `git reset` is necessary in each simulator before apply_patch to avoid git confliction.
+[patch.sh](https://github.com/FCAS-ZJU/Chiplet_Heterogeneous_newVersion/blob/master_v2/patch.sh) is used to create diff patch for all simulators. It will also copy modified files to .cache. It is forbidden to copy files in .cache to the directory of simulators because the copy operation cannot redraw. However, the file in .cache can be used as a reference when recovering from git confliction.
+
+[apply_patch.sh](http://github.com/FCAS-ZJU/Chiplet_Heterogeneous_newVersion/blob/master_v2/apply_patch.sh) will apply diff patch to all simulators. git reset is necessary in each simulator before apply_patch to avoid git confliction.
  
 When adding new simulators, it is necessary to add the path of the new simulators to patch.sh and apply_patch.sh.
