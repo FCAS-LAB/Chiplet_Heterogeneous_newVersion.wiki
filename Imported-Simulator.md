@@ -181,7 +181,7 @@ Because the data pointer provided by CUDA is within the CUDA address space rathe
 
 ```
 memory_space_t space;
-space.set_type(global_space); // TODO: how to accept other space?
+space.set_type(global_space);
 memory_space *mem = NULL;
 addr_t addr = data_ptr;
 decode_space(space, thread, dst, mem, addr);
