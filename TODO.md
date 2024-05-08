@@ -28,3 +28,12 @@ This page lists the TODO tasks and status.
 | WRITE may need to wait for previous READ to finish. Or ping-pang buffers should be supported. | | |
 | WRITE may need to wait for previous READ to finish. Or ping-pang buffers should be supported. | | |
 
+**Imported Simulators**
+
+| Item | Priority | Status |
+| ---- | ---- | ---- |
+| Add communication traffic due to inter-process communication into simulator. | | |
+
+**Adopt Benchmark**
+
+
