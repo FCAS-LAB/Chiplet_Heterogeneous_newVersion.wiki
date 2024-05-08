@@ -1,7 +1,7 @@
 You can learn the following topics from this page:
 
-1. How to install the Chiplet simulator.
-2. How to execute benchmarks provided in the Chiplet simulator.
+1. How to install the LegoSim.
+2. How to execute benchmarks provided in the LegoSim.
 
 # Installation
 
@@ -14,7 +14,7 @@ cd Chiplet_Heterogeneous_newVersion
 
 The following commands are executed under the root folder of the repository. Crossing this wiki, the root of the repository is referenced as `$SIMULATOR_ROOT`.
 
-**2. Initialize and update submodules.** 3rd-parity repositories such as SniperSim and GPGPUSim will be downloaded and updated.
+**2. Initialize and update submodules.** third-parity repositories such as SniperSim and GPGPUSim will be downloaded and updated.
 
 ```
 git submodule init
@@ -59,7 +59,7 @@ cd popnet
 make -j4
 ```
 
-**8. Compile the Chiplet simulator.** The Chiplet Simulator is managed by CMake.
+**8. Compile the LegoSim.** The LegoSim is managed by CMake.
 
 ```
 cd interchiplet
@@ -69,11 +69,11 @@ cmake ..
 make
 ```
 
-If the operation succeeds, **interchiplet** can be found under *interchiplet/bin*, while **libinterchiplet_c.a** and **libinterchiplet_cu.a** can be found under *interchiplet/lib*.
+If the operation succeeds, *interchiplet* can be found under *interchiplet/bin*, while *libinterchiplet_c.a* and *libinterchiplet_cu.a* can be found under *interchiplet/lib*.
 
 # Execute Benchmark
 
-To check whether the Chiplet simulator is installed and configured correctly, you can execute the demo benchmark **matmul**.
+To check whether the LegoSim is installed and configured correctly, you can execute the demo benchmark *matmul*.
 
 **1. Setup environment.**
 
@@ -90,7 +90,7 @@ cd benchmark/matmul
 make
 ```
 
-If operation successes, **matmul_c** and **matmul_cu** can be found under *benchmark/matmul/bin*.
+If operation successes, *matmul_c* and *matmul_cu* can be found under *benchmark/matmul/bin*.
 
 **3. Execute simulation.**
 
@@ -98,7 +98,7 @@ If operation successes, **matmul_c** and **matmul_cu** can be found under *bench
 $SIMULATOR_ROOT/interchiplet/bin/interchiplet ./matmul.yml
 ```
 
-The **matmul** benchmark starts 4 processes, which are 1 CPU process and 3 GPGPU processes. 
+The *matmul* benchmark starts 4 processes, which are 1 CPU process and 3 GPGPU processes. 
 
 If the benchmark executes correctly, you will find it experiences two rounds of simulation. Also Following information can be found on your terminal.
 
@@ -128,9 +128,9 @@ The cycle elapsed by benchmark is about 5.77M cycle with a minor error on differ
 make clean
 ```
 
-# Command Line Interface of interchiplet
+# Command Line Interface of *interchiplet*
 
-The user interface of the Chiplet Simulator is **interchiplet** that is provided in *$SIMULATOR_ROOT/interchiplet/bin*. The command line format of interchiplet is as below:
+The user interface of the LegoSim is **interchiplet** that is provided in *$SIMULATOR_ROOT/interchiplet/bin*. The command line format of *interchiplet* is as below:
 
 ```
 interchiplet <bench>.yml [--cwd <string>] [-t|--timeout <int>] [-e|--error <float>] [-h]
@@ -148,5 +148,5 @@ For example,
 ```
 $SIMULATOR_ROOT/interchiplet/bin/interchiplet $SIMULATOR_ROOT/benchmark/matmul/matmul.yml
 ```
-The above command starts the simulation of **matmul** in the current directory. The simulation will last at most 5 rounds and quit if the error of cycle elapsed by benchmark is lower than 0.5%.
 
+The above command starts the simulation of *matmul* in the current directory. The simulation will last at most 5 iterations and quit if the error of cycle elapsed by benchmark is lower than 0.5%.
