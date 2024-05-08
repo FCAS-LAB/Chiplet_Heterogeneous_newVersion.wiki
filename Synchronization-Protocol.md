@@ -1,7 +1,7 @@
 You can find the following topics on this page:
  
 - The synchronization protocol between simulation processes
-- How interchiplet handles protocol commands.
+- How *interchiplet* handles protocol commands.
 - How the delay of protocol commands is calculated.
  
 # List of Protocol Commands
@@ -10,11 +10,11 @@ Protocol commands and their syntax are listed as below:
 
 | Command | Arguments | Direction | Timing/Function | Usage |
 | ---- | ---- | ---- | ---- | ---- |
-| `CYCLE` | `<cycle>` | From simulator processes to interchiplet | Timing | Report execution time of simulator processes. |
-| `PIPE` | `<cycle> <src_x> <src_y> <dst_x> <dst_y>` | Simulator processes -> interchiplet | Functional | Request Named Pipe from the specified source to the specified destination. |
-| `READ` | `<cycle> <src_x> <src_y> <dst_x> <dst_y> <nbytes>` | Simulator processes -> interchiplet | Timing | Read transaction request from the specified source to the specified destination. |
-| `WRITE` | `<cycle> <src_x> <src_y> <dst_x> <dst_y> <nbytes>` | Simulator processes -> interchiplet | Timing | Write transaction request from the specified source to the specified destination. |
-| `SYNC` | `<cycle>` | interchiplet -> Simulator processes | Both | The response to one request from the simulator process. |
+| `CYCLE` | `<cycle>` | From simulation processes to interchiplet | Timing | Report execution time of simulation processes. |
+| `PIPE` | `<cycle> <src_x> <src_y> <dst_x> <dst_y>` | simulation processes -> interchiplet | Functional | Request Named Pipe from the specified source to the specified destination. |
+| `READ` | `<cycle> <src_x> <src_y> <dst_x> <dst_y> <nbytes>` | simulation processes -> interchiplet | Timing | Read transaction request from the specified source to the specified destination. |
+| `WRITE` | `<cycle> <src_x> <src_y> <dst_x> <dst_y> <nbytes>` | simulation processes -> interchiplet | Timing | Write transaction request from the specified source to the specified destination. |
+| `SYNC` | `<cycle>` | interchiplet -> simulation processes | Both | The response to one request from the simulator process. |
 
 TODO: Unsupported commands: BARRIER, LOCK, UNLOCK, RESULT.
  
@@ -26,7 +26,7 @@ TODO: More flexible format for address
 CYCLE <cycle>
 ```
 
-CYCLE command reports the execution cycle of one simulator process to interchiplet. This command does not need any response at this time.
+CYCLE command reports the execution cycle of one simulator process to *interchiplet*. This command does not need any response at this time.
 
 After receiving a CYCLE command, one sub-thread updates the execution cycle with the value provided by the CYCLE command if the new execution cycle is greater than the recorded execution cycle. At last, the maximum execution cycles recorded by all CYCLE commands are reported as the total execution cycle.
  
@@ -38,7 +38,7 @@ TODO: Use the cycle command to build up period synchronization.
 PIPE <cycle> <src_x> <src_y> <dst_x> <dst_y>
 ```
  
-PIPE command is used to create a Named Pipe for each pair of communication. The name of PIPE is specified by the source and destination address, which is `buffer{src_x}_{src_y}_{dst_x}_{dst_y}`. For example, `buffer0_0_0_1` means PIPE to send data from node (0,0) to node (0,1). If the request pipe does not exist, interchiplet creates one.
+PIPE command is used to create a Named Pipe for each pair of communication. The name of PIPE is specified by the source and destination address, which is `buffer{src_x}_{src_y}_{dst_x}_{dst_y}`. For example, `buffer0_0_0_1` means PIPE to send data from node (0,0) to node (0,1). If the request pipe does not exist, *interchiplet* creates one.
  
 The PIPE command requires a response. One SYNC command after one PIPE command means that the required Pipe file has been available. The cycle fields within PIPE and the following PIPE command is ignored. Thus, the cycle field can be zero.
 
@@ -56,9 +56,9 @@ Simulator Process 1->>+interchiplet: PIPE 0 0 0 0 1
 interchiplet->>-Simulator Process 1: SYNC 0
 ```
 
-Simulator Process 0 (node id 0,0) wants to send data to Simulator Process 1 (node id 0,1). interchiplet receives the PIPE command from simulator process 0 and creates the PIPE file. Then, interchiplet sends a SYNC command to simulator process 0. interchiplet directly issues the SYNC command to simulator process 1 after receiving the PIPE command from the simulation process because the required PIPE file already exists.
+Simulator Process 0 (node id 0,0) wants to send data to Simulator Process 1 (node id 0,1). *interchiplet* receives the PIPE command from simulator process 0 and creates the PIPE file. Then, *interchiplet* sends a SYNC command to simulator process 0. *interchiplet* directly issues the SYNC command to simulator process 1 after receiving the PIPE command from the simulation process because the required PIPE file already exists.
 
-A separate PIPE command is used in the functional model to make sure the Pipe file is available. It is not required, but it is suggested that both the source and the destination simulator processes send one PIPE command to interchiplet before opening, reading, and writing the specified PIPE file.
+A separate PIPE command is used in the functional model to make sure the Pipe file is available. It is not required, but it is suggested that both the source and the destination processes send one PIPE command to *interchiplet* before opening, reading, and writing the specified PIPE file.
 
 # READ and WRITE commands
  
@@ -84,7 +84,7 @@ READ and WRITE commands need a response. The SYNC command after one WRITE comman
  
 Currently, SYNC commands for READ and WRITE commands return the same value in the cycle field. The value equals the maximum value of the cycle among paired READ and WRITE commands plus the network delay.
  
-The network delay is provided by Phase 2 of the previous iteration. interchiplet will load all delay information before starting simulator processes in Phase 1. When it receives the paired READ and WRITE commands, it will search for the first delay information message with the same source and destination. The matched delay information message will be dropped after use.
+The network delay is provided by Phase 2 of the previous iteration. *interchiplet* will load all delay information before starting simulation processes in Phase 1. When it receives the paired READ and WRITE commands, it will search for the first delay information message with the same source and destination. The matched delay information message will be dropped after use.
  
 There is no implicit guarantee that the number and the order of transactions do not change crossing the iteration. Because the simulation flow is based on iteration, the difference crossing iteration should reduce as the simulation continues.
  
@@ -116,7 +116,7 @@ The trace file is one text file. Each line presents one package in NoC, as shown
 
 The first argument is the packet injection cycle, followed by the source and the destination addresses. The last argument is the number of flits.
  
-The trace file is generated by interchiplet. Interchiplet always keeps packages in the order of the package injection cycle.
+The trace file is generated by *interchiplet*. *interchiplet* always keeps packages in the order of the package injection cycle.
 
 TODO: flexible format for address. Flexible format for different kinds of PComps and SComps.
  
@@ -138,7 +138,7 @@ The delay infomation file is also one text file. Each line presents one package 
  
 The first argument is the packet injection cycle, followed by the source and the destination addresses. The last argument is the delay of this package, from the injection of the first flit to the ejection of the last flit.
  
-A delay information file is generated by SComps. SComps does not need to sort packages. interchiplet will reorder packages according to the package injection cycle during reading file.
+A delay information file is generated by SComps. SComps does not need to sort packages. *interchiplet* will reorder packages according to the package injection cycle during reading file.
 
 TODO: two delay values from the network, one for the source and the other for the destination.
 
