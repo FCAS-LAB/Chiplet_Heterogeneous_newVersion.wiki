@@ -1,15 +1,15 @@
 You can learn the following topics from this page:
  
-- How to create or modify the source code of a benchmark to execute on Chiplet Simulator
+- How to create or modify the source code of a benchmark to execute on the LegoSim
 - How to create the configuration file (YAML format) of a novel benchmark
 
 # Create Source Codes of Benchmarks
  
-Considering the complexity of the software stack of heterogeneous systems, it should not be expected that there will be a standard software stack available for every experimental platform on this simulator. Hence, task partitioning and task management should be done manually. Each simulator should have one individual executable file. For example, different executable files should be provided to SniperSim and GPGPUSim. Moreover, simulators can share the same executable file if they perform the same task on various datasets, like Same-Task-Multiple-Data.
+Considering the complexity of the software stack of heterogeneous systems, it should not be expected that there will be a standard software stack available for every experimental platform on the LegoSim. Hence, task partitioning and task management should be done manually. Each simulator should have one individual executable file. For example, different executable files should be provided to SniperSim and GPGPUSim. Moreover, imported simulators can share the same executable file if they perform the same task on various datasets, like Same-Task-Multiple-Data (STMD).
 
-Take the matmul benchmark as an example. In matmul benchmark, the CPU generates source matrixes and communicates data with GPGPU, while three GPGPU performs the matrix multiplex operation. Each GPGPU handles a part of the data. The benchmark provides separate executable files for SniperSim and GPGPUSim.
+Take the *matmul* benchmark as an example. In *matmul* benchmark, the CPU generates source matrixes and sends data to GPGPUs, while three GPGPUs perform the matrix multiplex operation. Each GPGPU handles a part of the data. The *matmul* benchmark provides two executable files for SniperSim and GPGPUSim separately. Simulation processes of GPGPUSim share the same executable file.
 
-Several APIs should be added to benchmarks to communicate and synchronize processes. Similar APIs are also injected by one complete software stack (like CUDA).
+Several APIs should be added to benchmarks to communicate and synchronize processes. In realistic, similar APIs are also injected by one complete software stack (like CUDA).
  
 # API lists
 
@@ -26,9 +26,9 @@ Functions return the result of the operation. 0 means the transmission operation
 
 The declaration of these APIs is provided in `$SIMULATOR_ROOT/interchiplet/includes/apis_c.h`. The implementation of these APIs is compiled into a static library `$SIMULATOR_ROOT/interchiplet/lib/libinterchiplet_c.a`, which should be linked to the benchmark.
 
-TODO: APIs fix the format of transferred data to be int64. It should be changed to void* to support all kinds of data.
+> TODO: APIs fix the format of transferred data to be int64. It should be changed to void* to support all kinds of data.
 
-TODO: A more flexible way to specify the source and the destination address.
+> TODO: A more flexible way to specify the source and the destination address.
 
 ## CUDA APIs
 
@@ -43,11 +43,11 @@ The operation result is returned by `__res`. 0 means the transmission operation
 
 The declaration of these APIs is provided in `$SIMULATOR_ROOT/interchiplet/includes/apis_cu.h`. The implementation of these APIs is compiled into a static library `$SIMULATOR_ROOT/interchiplet/lib/libinterchiplet_cu.a`, which should be linked to the benchmark.
 
-TODO: APIs fix the format of transferred data to be int64. It should be changed to void* to support all kinds of data.
+> TODO: APIs fix the format of transferred data to be int64. It should be changed to void* to support all kinds of data.
 
-TODO: A more flexible way to specify the source and the destination address.
+> TODO: A more flexible way to specify the source and the destination address.
 
-TODO: Support the following APIs: lock/unlock/barrier.
+> TODO: Support the following APIs: lock/unlock/barrier.
 
 # YAML Configuration File Format
 
@@ -102,4 +102,4 @@ TODO: Change pre_copy to pre_cmd.
 The following commands are supported when writing one benchmark configuration file.
 
 - `$BENCHMARK_ROOT` presents the root path of the benchmark, specified by the location of the YAML configuration file.
-- `$SIMULATOR_ROOT` presents the root path of the Chiplet Simulator, set by setup_env.sh.
+- `$SIMULATOR_ROOT` presents the root path of the LegoSim, set by *setup_env.sh*.
