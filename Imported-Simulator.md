@@ -174,7 +174,7 @@ end
 
 B2-->C2-->D2-->E2-->A2-->F2-->G2-->H2-->I2
 C2-->C2
-H1-->H1
+H2-->H2
 ```
 
 Because the data pointer provided by CUDA is within the CUDA address space rather than the host address space. Hence, the data cannot be read or written directly from the memory location provided by CUDA APIs. Instead, we have to read/write the value from/to CUDA through the interface provided by GPGPUsim.
