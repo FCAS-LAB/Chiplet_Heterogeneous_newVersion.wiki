@@ -236,8 +236,10 @@ By calling `gpgpu_sim::chiplet_direct_set_cycle`, the target execution cycle `
 
 
 ```c++
-thread->get_gpu()->chiplet_direct_set_cycle(timeEnd);
+thread->get_gpu()->chiplet_direct_set_cycle(timeEnd - thread->get_gpu()->gpu_tot_sim_cycle);
 ```
+
+GPGPUSim applies two variables to record the execution cycles, `gpu_sim_cycle` and `gpu_tot_sim_cycle`. The sum of these two variables presents the real consumed cycle, which should be replaced by the cycle value in the SYNC command. Hence, the value for `chiplet_direct_set_cycle` should be moved `gpu_total_sim_cycle`.
 
 ## Issue CYCLE command
 
