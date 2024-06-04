@@ -56,6 +56,9 @@ make -j4
 
 ```
 cd popnet
+mkdir build
+cd build
+cmake ..
 make -j4
 ```
 
