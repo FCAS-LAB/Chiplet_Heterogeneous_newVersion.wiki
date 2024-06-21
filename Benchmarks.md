@@ -5,28 +5,58 @@ You can learn the following topics from this page:
 
 # Create Source Codes of Benchmarks
  
-Considering the complexity of the software stack of heterogeneous systems, it should not be expected that there will be a standard software stack available for every experimental platform on the LegoSim. Hence, task partitioning and task management should be done manually. Each simulator should have one individual executable file. For example, different executable files should be provided to SniperSim and GPGPUSim. Moreover, imported simulators can share the same executable file if they perform the same task on various datasets, like Same-Task-Multiple-Data (STMD).
+Considering the complexity of the software stack of heterogeneous systems, it should not be expected that there will be a standard software stack available for every experimental platform on LegoSim. Hence, task partitioning and task management should be done manually. Each simulator should have one individual executable file. For example, different executable files should be provided to SniperSim and GPGPUSim. Moreover, imported simulators can share the same executable file if they perform the same task on various datasets, like Same-Task-Multiple-Data (STMD).
 
 Take the *matmul* benchmark as an example. In *matmul* benchmark, the CPU generates source matrixes and sends data to GPGPUs, while three GPGPUs perform the matrix multiplex operation. Each GPGPU handles a part of the data. The *matmul* benchmark provides two executable files for SniperSim and GPGPUSim separately. Simulation processes of GPGPUSim share the same executable file.
 
-Several APIs should be added to benchmarks to communicate and synchronize processes. In realistic, similar APIs are also injected by one complete software stack (like CUDA).
+Several APIs should be added to benchmarks to communicate and synchronize processes. In reality, similar APIs are also injected by one complete software stack (like CUDA).
  
 # API lists
 
 ## C APIs
 
-```
-syscall_return_t sendGpuMessage(int64_t __dst_x, int64_t __dst_y, int64_t __src_x, int64_t __src_y, int64_t* __addr, int64_t __size);
-syscall_return_t readGpuMessage(int64_t __dst_x, int64_t __dst_y, int64_t __src_x, int64_t __src_y, int64_t* __addr, int64_t __size);
+**Communication**
+
+```c++
+syscall_return_t sendMessage(int64_t __dst_x, int64_t __dst_y, int64_t __src_x, int64_t __src_y, void* __addr, int64_t __nbyte);
+syscall_return_t receiveMessage(int64_t __dst_x, int64_t __dst_y, int64_t __src_x, int64_t __src_y, void* __addr, int64_t __nbyte);
 ```
 
-`__dst_x` and `__dst_y` specify the destination address (CPU address). `__src_x` and `__src_y` specify the source address (GPU address). `__addr` specifies the pointer to the data array. `__size` determines the number of data in the data array. The total amount of transferred bytes equals `__size * sizeof(int64_t)`.
+`__dst_x` and `__dst_y` specify the destination address. `__src_x` and `__src_y` specify the source address. `__addr` specifies the pointer to the data array. `__nbyte` determines the number of bytes in the data array.
 
-Functions return the result of the operation. 0 means the transmission operation success while 1 means the transmission operation fails.
+Functions return the result of the operation. 0 means the transmission operation succeeds, while 1 means the transmission operation fails.
+
+**Lock and unlock**
+
+```c++
+syscall_return_t lock(int64_t __uid, int64_t __src_x, int64_t __src_y);
+syscall_return_t unlock(int64_t __uid, int64_t __src_x, int64_t __src_y);
+```
+
+`__uid` specifies one unique ID of the mutex. `__uid` should not be the same as any one address in the system. `__src_x` and `__src_y` specify the source address. 
+
+Functions return the result of the operation. 0 means the transmission operation succeeds, while 1 means the transmission operation fails.
+
+**Barrier**
+
+```C++
+syscall_return_t barrier(int64_t __uid, int64_t __src_x, int64_t __src_y, int64_t __count = 0);
+```
+
+`__uid` specifies one unique ID of the barrier. `__uid` should not be the same as any one address in the system. `__src_x` and `__src_y` specify the source address. `__count` specifies the number of threads for the barrier.
+
+**Launch**
+
+```C++
+syscall_return_t launch(int64_t __dst_x, int64_t __dst_y, int64_t __src_x, int64_t __src_y);
+syscall_return_t waitLaunch(int64_t __dst_x, int64_t __dst_y, int64_t* __src_x, int64_t* __src_y);
+```
+
+`__dst_x` and `__dst_y` specify the destination address. `__src_x` and `__src_y` specify the source address. `waitLaunch` returns the source of launch command through `__src_x` and `__src_y`.
+
+Functions return the result of the operation. 0 means the transmission operation succeeds, while 1 means the transmission operation fails.
 
 The declaration of these APIs is provided in `$SIMULATOR_ROOT/interchiplet/includes/apis_c.h`. The implementation of these APIs is compiled into a static library `$SIMULATOR_ROOT/interchiplet/lib/libinterchiplet_c.a`, which should be linked to the benchmark.
-
-> TODO: APIs fix the format of transferred data to be int64. It should be changed to void* to support all kinds of data.
 
 > TODO: A more flexible way to specify the source and the destination address.
 
@@ -39,15 +69,11 @@ __global__ void readMessage(int __dst_x, int __dst_y, int __src_x, int __srx_y, 
 
 `__dst_x` and `__dst_y` specify the destination address (CPU address). `__src_x` and `__src_y` specify the source address (GPU address). `__addr` specifies the pointer to the data array. `__size` determines the number of data in the data array. The total amount of transferred bytes equals `__size * sizeof(int64_t)`.
 
-The operation result is returned by `__res`. 0 means the transmission operation success while 1 means the transmission operation fails.
+The operation result is returned by `__res`. 0 means the transmission operation suceeds, while 1 means the transmission operation fails.
 
 The declaration of these APIs is provided in `$SIMULATOR_ROOT/interchiplet/includes/apis_cu.h`. The implementation of these APIs is compiled into a static library `$SIMULATOR_ROOT/interchiplet/lib/libinterchiplet_cu.a`, which should be linked to the benchmark.
 
-> TODO: APIs fix the format of transferred data to be int64. It should be changed to void* to support all kinds of data.
-
 > TODO: A more flexible way to specify the source and the destination address.
-
-> TODO: Support the following APIs: lock/unlock/barrier.
 
 # YAML Configuration File Format
 
