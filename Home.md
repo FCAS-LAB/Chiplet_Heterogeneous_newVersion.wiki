@@ -54,7 +54,7 @@ The figure below shows the iteration flow.
 
 ![](https://github.com/FCAS-ZJU/Chiplet_Heterogeneous_newVersion/blob/wiki_branch/iteration_flow.drawio.svg)
 
-Each iteration consists of two phases. Phase 1 simulates PComps, and Phase 2 simulates SComps.
+Each iteration consists of two phases： Phase 1 simulates PComps, and Phase 2 simulates SComps.
  
 In phase 1 of the first iteration, PComps are simulated parallelly. One algorithm is applied to calculate the delay of requests from PComps. Meanwhile, *interchiplet* receives protocol commands from simulation processes and generates traces as a stimulus to SComps. The maximum execution cycle among all PComps is counted as the execution cycle of this benchmark in the first iteration.
  
